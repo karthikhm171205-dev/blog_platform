@@ -2,6 +2,13 @@
 
 A full-stack community publishing and blogging platform built with **Flask**, **SQLAlchemy**, **MySQL**, **JWT Authentication**, and **React (Vite)**.
 
+## Tech Stack
+
+- **Backend:** Python, Flask, Flask-SQLAlchemy, Flask-JWT-Extended, Flask-CORS, PyMySQL
+- **Database:** MySQL (with SQLite support for automated tests)
+- **Frontend:** React 19, Vite, React Router, Axios
+- **Quality & Testing:** Python `unittest`, `oxlint`
+
 ## Features
 
 - **JWT Authentication & Author Profiles**
@@ -50,8 +57,34 @@ blog-platform/
         ├── services/api.js  # Axios client with JWT interceptors
         ├── components/      # Navbar, PostCard, MarkdownRenderer, ProtectedRoute
         ├── pages/           # Home, CreatePost, PostDetails, Dashboard, Bookmarks, AuthorProfile, Login, Register
-        └── utils/           # Date & avatar formatters
+        └── utils/           # Date, avatar & Markdown helpers
 ```
+
+## API Endpoints
+
+| Area | Method & Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| Health | `GET /api/health` | Public | API health status |
+| Health | `GET /api/test-db` | Public | Verify database connectivity |
+| Auth | `POST /api/auth/register` | Public | Register a new user |
+| Auth | `POST /api/auth/login` | Public | Authenticate and receive JWT |
+| Auth | `GET /api/auth/profile` | JWT | Current user profile & stats |
+| Auth | `PUT /api/auth/profile` | JWT | Update name, bio & avatar color |
+| Auth | `GET /api/auth/users/<id>` | Public | Public author profile & posts |
+| Posts | `GET /api/posts/` | Optional | List published posts (`q`, `category`, `tag`, `sort`) |
+| Posts | `GET /api/posts/categories` | Public | Category counts & top tags |
+| Posts | `GET /api/posts/mine` | JWT | List current user's posts & drafts |
+| Posts | `GET /api/posts/bookmarks` | JWT | List bookmarked posts |
+| Posts | `GET /api/posts/<id>` | Optional | Get single post details |
+| Posts | `POST /api/posts/` | JWT | Create post or draft |
+| Posts | `PUT /api/posts/<id>` | JWT | Update own post or publish status |
+| Posts | `DELETE /api/posts/<id>` | JWT | Delete own post |
+| Posts | `POST /api/posts/<id>/like` | JWT | Toggle like on post |
+| Posts | `POST /api/posts/<id>/bookmark` | JWT | Toggle bookmark on post |
+| Comments | `GET /api/comments/<post_id>` | Public | List comments for a post |
+| Comments | `POST /api/comments/<post_id>` | JWT | Add a comment |
+| Comments | `PUT /api/comments/comment/<id>` | JWT | Edit own comment |
+| Comments | `DELETE /api/comments/comment/<id>` | JWT | Delete own comment |
 
 ## Getting Started
 
@@ -70,6 +103,10 @@ cp .env.example .env   # Configure DATABASE_URL and JWT_SECRET_KEY
 python app.py
 ```
 
+Environment variables (`backend/.env`):
+- `DATABASE_URL` — e.g. `mysql+pymysql://root:your_password@localhost:3306/blog_platform`
+- `JWT_SECRET_KEY` — a strong random secret string
+
 The backend runs on `http://127.0.0.1:5000`.
 
 ### 2. Frontend Setup
@@ -82,9 +119,19 @@ npm run dev
 
 The frontend runs on `http://localhost:5173`.
 
-### 3. Running Backend Tests
+### 3. Tests, Lint & Build
 
 ```bash
+# Backend API tests
 cd backend
 python -m unittest discover -s tests -v
+
+# Frontend lint & production build
+cd ../frontend
+npm run lint
+npm run build
 ```
+
+## License
+
+Licensed under the [MIT License](LICENSE).
