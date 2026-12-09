@@ -7,15 +7,23 @@ from extensions import db, jwt
 from schema_utils import ensure_schema_columns
 
 
+def _resolve_database_url():
+    url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
+    if url:
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql://", 1)
+        return url
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/blog_platform.db"
+    return "sqlite:///blog_platform.db"
+
+
 def create_app(test_config=None):
     load_dotenv()
 
     flask_app = Flask(__name__)
 
-    flask_app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
-        "DATABASE_URL",
-        "sqlite:///blog_platform.db",
-    )
+    flask_app.config["SQLALCHEMY_DATABASE_URI"] = _resolve_database_url()
     flask_app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     flask_app.config["JWT_SECRET_KEY"] = os.getenv(
         "JWT_SECRET_KEY",

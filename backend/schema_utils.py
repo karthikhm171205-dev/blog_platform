@@ -7,6 +7,7 @@ def ensure_schema_columns(db):
     dialect = db.engine.dialect.name
     datetime_type = "DATETIME" if dialect == "mysql" else "TIMESTAMP"
     bool_type = "TINYINT(1)" if dialect == "mysql" else "BOOLEAN"
+    bool_default = "TRUE" if dialect == "postgresql" else "1"
 
     migrations = {
         "users": {
@@ -19,7 +20,7 @@ def ensure_schema_columns(db):
             "category": "VARCHAR(60) NOT NULL DEFAULT 'General'",
             "tags": "VARCHAR(255) NOT NULL DEFAULT ''",
             "cover_image": "VARCHAR(500)",
-            "is_published": f"{bool_type} NOT NULL DEFAULT 1",
+            "is_published": f"{bool_type} NOT NULL DEFAULT {bool_default}",
             "views": "INTEGER NOT NULL DEFAULT 0",
             "created_at": f"{datetime_type} NOT NULL DEFAULT CURRENT_TIMESTAMP",
             "updated_at": f"{datetime_type} NOT NULL DEFAULT CURRENT_TIMESTAMP",
