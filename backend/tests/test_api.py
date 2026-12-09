@@ -2,7 +2,8 @@ import os
 import sys
 import unittest
 
-os.environ["FLASK_SKIP_DEFAULT_APP"] = "1"
+os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+os.environ["JWT_SECRET_KEY"] = "test-jwt-secret-key-with-plenty-of-length-32"
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BACKEND_DIR not in sys.path:

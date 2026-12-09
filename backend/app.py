@@ -68,13 +68,8 @@ def create_app(test_config=None):
     return flask_app
 
 
-if os.getenv("FLASK_SKIP_DEFAULT_APP") != "1":
-    app = create_app()
-else:
-    app = None
+app = create_app()
 
 
 if __name__ == "__main__":
-    if app is None:
-        app = create_app()
     app.run(debug=True, port=5000)
