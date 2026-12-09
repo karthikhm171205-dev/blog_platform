@@ -15,7 +15,8 @@ API.interceptors.request.use((config) => {
 API.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401 && localStorage.getItem("token")) {
+        const status = error.response?.status;
+        if ((status === 401 || status === 422) && localStorage.getItem("token")) {
             const url = error.config?.url || "";
             if (!url.includes("/auth/login") && !url.includes("/auth/register")) {
                 window.dispatchEvent(new CustomEvent("auth:expired"));

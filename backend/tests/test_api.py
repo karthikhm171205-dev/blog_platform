@@ -235,6 +235,44 @@ class BlogPlatformAPITestCase(unittest.TestCase):
         comments_list = self.client.get(f"/api/comments/{post_id}").get_json()
         self.assertEqual(comments_list, [])
 
+    def test_legacy_schema_migration(self):
+        import sqlite3
+        import tempfile
+
+        fd, db_path = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        conn = sqlite3.connect(db_path)
+        conn.execute(
+            "CREATE TABLE users (id INTEGER PRIMARY KEY, name VARCHAR(100) NOT NULL, email VARCHAR(120) NOT NULL UNIQUE, password VARCHAR(255) NOT NULL)"
+        )
+        conn.execute(
+            "CREATE TABLE posts (id INTEGER PRIMARY KEY, title VARCHAR(200) NOT NULL, content TEXT NOT NULL, user_id INTEGER NOT NULL)"
+        )
+        conn.execute(
+            "CREATE TABLE comments (id INTEGER PRIMARY KEY, content TEXT NOT NULL, user_id INTEGER NOT NULL, post_id INTEGER NOT NULL)"
+        )
+        conn.commit()
+        conn.close()
+
+        migrated_app = create_app(
+            {
+                "TESTING": True,
+                "SQLALCHEMY_DATABASE_URI": f"sqlite:///{db_path}",
+                "JWT_SECRET_KEY": "test-jwt-secret-key-with-plenty-of-length-32",
+            }
+        )
+        try:
+            client = migrated_app.test_client()
+            res = client.get("/api/posts/")
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.get_json(), [])
+        finally:
+            with migrated_app.app_context():
+                db.session.remove()
+                db.engine.dispose()
+            if os.path.exists(db_path):
+                os.remove(db_path)
+
 
 if __name__ == "__main__":
     unittest.main()
