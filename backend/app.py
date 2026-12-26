@@ -25,6 +25,11 @@ def create_app(test_config=None):
 
     flask_app.config["SQLALCHEMY_DATABASE_URI"] = _resolve_database_url()
     flask_app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    if not flask_app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite"):
+        flask_app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+            "pool_pre_ping": True,
+            "pool_recycle": 300,
+        }
     flask_app.config["JWT_SECRET_KEY"] = os.getenv(
         "JWT_SECRET_KEY",
         "dev-secret-key-change-in-production",
